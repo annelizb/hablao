@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08403f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hablao">
+<title>Hablao</title>
+<meta name="claude:search" content="Hablao is a voice-first Spanish tutor app with a Puerto Rican conversation partner named Yari. You talk out loud, get gentle corrections, and practice phrases with a speaking score, spaced review, accent drills and listening stories. It looks like a bright Caribbean language app in teal and flamboyán coral, similar to Speak or Duolingo conversation practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging friend; never a test. IDEA: a Caribbean phone call with a friend from the island.
+   PICTURE: Yari's glowing voice orb on a sunset stage, rings that breathe when she talks or listens.
+   COLOUR and TYPE: deep Caribbean teal ground bands, white cards, flamboyán coral accent, sun yellow; Sora + Figtree.
+   LAYOUT: app shell, tabs, one big mic; stacks to a phone app under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#f5faf9,#061c1e);--ink:light-dark(#0b2427,#e6f3f1);--mut:light-dark(#4f6d70,#93b4b1);--card:light-dark(#ffffff,#0b2a2d);--sea:light-dark(#e1f1ee,#0f3437);--line:light-dark(#d2e4e1,#1c4649);--teal:light-dark(#0b6b6a,#45c4b6);--deep:light-dark(#08403f,#03282a);--flam:light-dark(#ef4b25,#ff7553);--sun:#ffc53d;--ok:light-dark(#11804f,#4bd48f);--warn:light-dark(#b46200,#ffb357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Figtree,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;background:var(--teal);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+:root .btn{color:light-dark(#fff,#04201f)}
+.btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.btn.flam{background:var(--flam);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.ico{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;background:var(--sea);color:var(--teal);flex:none}
+.ico svg{width:20px;height:20px}.ico.sm{width:36px;height:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.mut{color:var(--mut)}.small{font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;min-height:44px;width:100%}
+.view{display:none;padding:clamp(18px,3vw,36px) max(4vw,14px) 120px;max-width:1100px;margin:0 auto}
+.view.on{display:block}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--sea);font-size:14px;font-weight:600;white-space:nowrap}
+.hit{color:var(--ok);font-weight:700}.miss{color:var(--flam);text-decoration:underline wavy;text-underline-offset:4px}
+.w{cursor:pointer;border-bottom:1.5px dotted color-mix(in srgb,currentColor 35%,transparent);border-radius:3px}.w:hover{background:var(--sea)}
+.pop{position:absolute;z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,30,30,.22);width:max-content;max-width:min(300px,90vw);font-size:15px}
+.pop .pw{font-family:Sora;font-weight:700;font-size:18px}.pop .pe{margin:2px 0 8px}
+.pop .pa{display:flex;gap:6px;flex-wrap:wrap}.pop .pa button{font-size:13px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:999px;background:var(--sea);min-height:34px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#eaf7f5}
+.topin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px)}
+.logo{font-family:Sora;font-weight:700;font-size:22px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--flam);box-shadow:8px 0 0 var(--sun)}
+.logo b{margin-left:10px}
+.topin .sp{flex:1}
+.top .pill{background:rgba(255,255,255,.12);color:#eaf7f5}
+.top .ico{background:rgba(255,255,255,.12);color:#eaf7f5}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:0 auto;padding:0 max(4vw,14px);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;padding:12px 14px;font-weight:600;color:#a9cfca;border-bottom:3px solid transparent;min-height:44px}
+.tabs button.on{color:#fff;border-color:var(--sun)}
+@media(max-width:600px){.top .lvl{display:none}.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--deep);padding:4px 6px calc(4px + env(safe-area-inset-bottom));justify-content:space-between;z-index:30}.tabs button{padding:10px 3px;font-size:12px;border-bottom:0;border-top:3px solid transparent}}
+</style>
+<header class="top">
+  <div class="topin">
+    <div class="logo"><i></i><b>Hablao</b></div>
+    <div class="sp"></div>
+    <span class="pill lvl" id="topLevel">Nivel 1</span>
+    <span class="pill" id="topStreak" title="Racha de días">0 días</span>
+    <button class="ico sm" id="openSettings" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-v="hablar">Hablar</button>
+    <button data-v="lecciones">Lecciones</button>
+    <button data-v="repaso">Repaso</button>
+    <button data-v="acento">Acento</button>
+    <button data-v="escuchar">Escuchar</button>
+    <button data-v="progreso">Progreso</button>
+  </nav>
+</header>
+
+<style>
+.talk{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.stage{position:sticky;top:120px;border-radius:26px;overflow:hidden;color:#fff;background:linear-gradient(170deg,#0b6b6a 0%,#0a4d55 45%,#f0603a 100%);min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.stage svg.orb{width:min(220px,60vw);height:auto;overflow:visible}
+.ring{transform-origin:110px 110px;opacity:.0}
+.stage.speaking .ring,.stage.listening .ring{animation:breathe 1.6s ease-out infinite}
+.stage.speaking .ring.r2,.stage.listening .ring.r2{animation-delay:.5s}
+.stage.listening .ring{stroke:#ffc53d}
+@keyframes breathe{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.stage .who{font-family:Sora;font-size:26px;margin-top:6px}
+.stage .st{font-size:15px;opacity:.9;min-height:24px}
+.waves{position:absolute;left:0;right:0;bottom:0;height:70px;pointer-events:none}
+.modes{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.modes button{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:14px;min-height:40px}
+.modes button.on{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#04201f)}
+.log{display:flex;flex-direction:column;gap:12px;margin:16px 0;min-height:200px}
+.b{max-width:86%;padding:12px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.b.me{align-self:flex-end;background:var(--sea);border-color:transparent;border-bottom-right-radius:6px}
+.b.yari{border-bottom-left-radius:6px}
+.b .es{font-size:18px;font-weight:500}
+.b .en{color:var(--mut);font-size:15px;margin-top:4px}
+.b .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.b .acts button{font-size:13px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:999px;background:var(--sea);min-height:32px}
+.fb{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--card);font-size:15px;border-left:4px solid var(--warn)}
+.fb.good{border-color:var(--ok)}
+.fb .better{font-weight:700;font-size:16px}
+.think{color:var(--mut);font-style:italic}
+.dock{position:sticky;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px;box-shadow:0 10px 30px rgba(0,40,40,.14)}
+@media(max-width:600px){.dock{bottom:70px}}
+.sugs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sugs button{padding:7px 12px;border-radius:999px;background:var(--sea);font-size:14px;font-weight:600;text-align:left}
+.row{display:flex;gap:10px;align-items:center}
+.mic{width:64px;height:64px;border-radius:50%;background:var(--flam);color:#fff;display:grid;place-items:center;flex:none;position:relative;box-shadow:0 6px 18px rgba(239,75,37,.35)}
+.mic svg{width:28px;height:28px}
+.mic.on{background:var(--teal)}
+.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--sun);animation:breathe 1.2s infinite}
+.mic.off{background:var(--line);box-shadow:none;color:var(--mut)}
+.live{min-height:24px;color:var(--mut);font-style:italic;margin:0 4px 8px}
+@media(max-width:820px){.talk{grid-template-columns:1fr}.stage{position:relative;top:0;min-height:230px;flex-direction:row;gap:16px;text-align:left}.stage svg.orb{width:120px}.waves{display:none}}
+</style>
+<section class="view" id="v-hablar">
+  <div class="talk">
+    <div class="stage" id="stage">
+      <svg class="orb" viewBox="0 0 220 220" aria-hidden="true">
+        <defs>
+          <radialGradient id="og" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".45" stop-color="#ffc53d"/><stop offset="1" stop-color="#ef4b25"/></radialGradient>
+          <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="ring" cx="110" cy="110" r="92" fill="none" stroke="#fff" stroke-width="3"/>
+        <circle class="ring r2" cx="110" cy="110" r="92" fill="none" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="110" cy="196" rx="62" ry="10" fill="url(#sh)"/>
+        <circle cx="110" cy="110" r="80" fill="url(#og)"/>
+        <path d="M60 78c10-34 70-44 96-14 10 12 12 22 10 30-14-16-40-26-64-22-18 3-32 10-42 18-2-4-1-8 0-12z" fill="#3a1d14" opacity=".9"/>
+        <path d="M152 70c16 2 24 12 22 24-4-6-10-10-18-12z" fill="#ff5a7a"/>
+        <circle cx="160" cy="72" r="6" fill="#ffd6e0"/>
+        <path d="M84 112q8-8 16 0M120 112q8-8 16 0" stroke="#3a1d14" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path id="mouth" d="M94 134q16 14 32 0" stroke="#3a1d14" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="80" cy="128" r="7" fill="#ff7a6b" opacity=".5"/><circle cx="140" cy="128" r="7" fill="#ff7a6b" opacity=".5"/>
+      </svg>
+      <div>
+        <div class="who">Yari</div>
+        <div class="st" id="stageSt">Tu pana de Bayamón. Sin presión.</div>
+      </div>
+      <svg class="waves" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 40q50-24 100 0t100 0 100 0 100 0v30H0z" fill="rgba(255,255,255,.14)"/><path d="M0 52q50-18 100 0t100 0 100 0 100 0v18H0z" fill="rgba(255,255,255,.18)"/></svg>
+    </div>
+    <div>
+      <div class="modes" id="modes"></div>
+      <p class="small mut" id="modeInfo" style="margin:8px 2px 0"></p>
+      <div class="log" id="log"></div>
+      <div class="dock">
+        <div class="sugs" id="sugs"></div>
+        <div class="live" id="live"></div>
+        <div class="row">
+          <button class="mic" id="micChat" aria-label="Hablar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <input id="chatIn" placeholder="Habla, o escribe aquí…" autocomplete="off">
+          <button class="ico" id="sendChat" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12l16-8-6 16-2-7z"/></svg></button>
+        </div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap">
+          <button class="btn ghost" id="howBtn" style="min-height:38px;padding:6px 14px;font-size:14px">¿Cómo se dice…?</button>
+          <button class="btn ghost" id="endBtn" style="min-height:38px;padding:6px 14px;font-size:14px">Terminar y ver resumen</button>
+          <span class="small mut" id="capNote"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.unit{text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.unit .n{font-size:13px;font-weight:700;color:var(--flam)}
+.bar{height:8px;border-radius:9px;background:var(--sea);overflow:hidden;margin-top:auto}.bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+.drill{max-width:720px;margin:0 auto}
+.phrase{font-family:Sora;font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:14px 0 6px}
+.note{background:var(--sea);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px}
+.score{display:flex;align-items:center;gap:14px;margin-top:14px;min-height:60px}
+.score .big{font-family:Sora;font-size:34px;font-weight:700}
+.steps{display:flex;gap:6px;margin:12px 0}.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}.steps i.d{background:var(--teal)}.steps i.c{background:var(--flam)}
+</style>
+<section class="view" id="v-lecciones">
+  <div id="unitList">
+    <h2>Lecciones</h2>
+    <p class="mut">Aprende, practica, úsalo. Cada lección: escucha la frase, dila en voz alta, y después úsala con Yari en una conversación. Toca cualquier palabra en español para ver el inglés.</p>
+    <div class="units" id="units"></div>
+  </div>
+  <div id="drillBox" class="drill" hidden></div>
+</section>
+
+<section class="view" id="v-repaso">
+  <div class="drill">
+    <h2>Repaso</h2>
+    <p class="mut">Repaso espaciado: vas a ver la frase en inglés. Dila en español antes de verla. Las que te cuestan vuelven pronto, y las que dominas vuelven más tarde.</p>
+    <div id="reviewBox"></div>
+  </div>
+</section>
+
+<style>
+.sounds{display:grid;gap:12px;margin-top:16px}
+details.card summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;font-family:Sora;font-weight:700;font-size:18px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary .tag{margin-left:auto;font-family:Figtree;font-size:13px;color:var(--mut);font-weight:600}
+.ex{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.ex .t{flex:1 1 200px;font-size:18px}.ex .t small{display:block;color:var(--mut);font-size:14px}
+.ex .res{flex-basis:100%;font-size:15px}
+</style>
+<section class="view" id="v-acento">
+  <h2>Recupera tu acento</h2>
+  <p class="mut" style="max-width:70ch">Shadowing: escucha, e inmediatamente repite igualito, con el mismo ritmo. El puntaje mide si el micrófono te entendió. Para el acento, compara tu voz con la de Yari con tu propio oído. Las voces de la app son voces generales en español, no boricuas de verdad, así que la parte boricua está explicada en cada sonido.</p>
+  <div class="card" id="myAccent" style="margin-top:16px"></div>
+  <div class="sounds" id="sounds"></div>
+</section>
+
+<style>
+.story .ln{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.story .ln.now{background:var(--sea);border-radius:12px}
+.story .who{font-weight:700;color:var(--flam);flex:0 0 72px}
+.story .en{color:var(--mut);font-size:15px}
+.q{margin-top:14px}.q button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);margin-top:6px;min-height:44px;background:var(--card)}
+.q button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.q button.wrong{border-color:var(--flam)}
+</style>
+<section class="view" id="v-escuchar">
+  <div class="drill">
+    <h2>Escuchar</h2>
+    <p class="mut">Exposición diaria. Yari te escribe una conversación corta, a tu nivel, con sabor boricua. Escúchala primero sin leer, después con el texto.</p>
+    <div class="row" style="flex-wrap:wrap;margin:14px 0">
+      <select id="topic" style="width:auto;flex:1 1 180px">
+        <option value="family gathering on a Sunday">Familia</option>
+        <option value="ordering food at a chinchorro or food truck">Comida</option>
+        <option value="a day at the beach in Luquillo">Playa</option>
+        <option value="university life and exams">Universidad</option>
+        <option value="a birthday party">Fiesta</option>
+        <option value="a funny everyday situation">Sorpréndeme</option>
+      </select>
+      <button class="btn" id="genStory">Nueva historia</button>
+    </div>
+    <div id="storyBox"></div>
+  </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat .v{font-family:Sora;font-size:clamp(28px,4vw,38px);font-weight:700}
+.days{display:flex;gap:4px;align-items:flex-end;height:110px;margin-top:10px}
+.days div{flex:1;background:var(--teal);border-radius:5px 5px 0 0;min-height:3px}
+.days div.z{background:var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.check b{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px}
+.check.d b{background:var(--ok);border-color:var(--ok);color:#fff}
+.path li{margin:6px 0}
+</style>
+<section class="view" id="v-progreso">
+  <h2 id="progTitle">Camino a mayo</h2>
+  <div class="stats" id="stats"></div>
+  <div class="grid2">
+    <div class="card"><h3>Plan de hoy (unos 15 minutos)</h3><div id="today"></div></div>
+    <div class="card"><h3>Palabras dichas, últimos 14 días</h3><div class="days" id="days"></div><p class="small mut" id="daysNote"></p></div>
+    <div class="card"><h3>Tu nivel</h3><div id="levelBox"></div></div>
+    <div class="card"><h3>Escalera para el club de español</h3><p class="small mut">Pasos pequeños para llegar al club sin pánico. Márcalos cuando los hagas.</p><div id="ladder"></div></div>
+    <div class="card"><h3>Ruta hasta mayo</h3><ol class="path" id="path"></ol></div>
+    <div class="card"><h3>Más exposición, fuera de la app</h3>
+      <ul class="path">
+        <li>Pon tu teléfono en español. Lo vas a leer 100 veces al día.</li>
+        <li>Música boricua con la letra abierta. Canta en voz alta en el carro o en la ducha.</li>
+        <li>Series con audio en español y subtítulos en español.</li>
+        <li>Mándale una nota de voz en español a un familiar una vez a la semana, aunque sean dos frases.</li>
+        <li>Habla sola: narra lo que haces mientras cocinas o caminas a clase.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(3,25,26,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--card);border-radius:24px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.sheet h2{margin-bottom:8px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);min-height:44px}
+.opts button.on{border-color:var(--teal);background:var(--sea)}
+.field{margin:12px 0}.field label{display:block;font-weight:600;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<div class="modal" id="onb"><div class="sheet">
+  <h2>¡Wepa! Soy Yari.</h2>
+  <p>I'm your Spanish practice friend. Nobody else hears you here, so mistakes are welcome. Every mistake you make here is one you won't make at the club.</p>
+  <div class="field"><label for="onbName">¿Cómo te llamas?</label><input id="onbName" value="Anneliz"></div>
+  <div class="field"><label>Para las frases: ¿cansada o cansado?</label>
+    <div class="opts" id="onbG" style="grid-template-columns:1fr 1fr"><button data-g="f" class="on">Femenino (cansada)</button><button data-g="m">Masculino (cansado)</button></div></div>
+  <div class="field"><label>¿Cuánto español tienes ahora mismo?</label>
+    <div class="opts" id="onbLvl">
+      <button data-l="1.2">I understand some, but I freeze when I try to talk</button>
+      <button data-l="1.8" class="on">I can say a few phrases, but I can't really hold a conversation</button>
+      <button data-l="2.6">I can get by in simple conversations with a lot of English</button>
+      <button data-l="3.4">I can talk, I just feel rusty and want my accent back</button>
+    </div></div>
+  <button class="btn flam" id="onbGo" style="width:100%">Empezar</button>
+</div></div>
+
+<div class="modal" id="settings"><div class="sheet">
+  <h2>Ajustes</h2>
+  <div class="field"><label for="setName">Nombre</label><input id="setName"></div>
+  <div class="field"><label for="setG">Formas</label><select id="setG"><option value="f">Femenino</option><option value="m">Masculino</option></select></div>
+  <div class="field"><label for="setRate">Velocidad de Yari: <span id="rateV"></span></label><input type="range" id="setRate" min="0.7" max="1.2" step="0.05" style="padding:0"></div>
+  <div class="field"><label for="setVoice">Voz</label><select id="setVoice"><option value="airy">Airy</option><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="glassy">Glassy</option></select></div>
+  <div class="field"><label><input type="checkbox" id="setAuto" style="width:auto;min-height:0"> Enviar automáticamente cuando paro de hablar</label></div>
+  <div class="field"><label><input type="checkbox" id="setPlay" style="width:auto;min-height:0"> Yari habla en voz alta</label></div>
+  <div class="field"><label><input type="checkbox" id="setEn" style="width:auto;min-height:0"> Mostrar traducción en inglés automáticamente</label></div>
+  <div class="field"><label for="setLang">Idioma del micrófono (versión del teléfono)</label><select id="setLang"><option value="es-US">Español (EE. UU.)</option><option value="es-PR">Español (Puerto Rico)</option><option value="es-MX">Español (México)</option><option value="es-ES">Español (España)</option></select><div class="small mut">If the mic keeps mishearing you, try another one. Each phone recognizes some better than others.</div></div>
+  <div class="field"><label>Probar micrófono</label><div class="row"><button class="mic" id="micTest" style="width:52px;height:52px" aria-label="Probar micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micTestOut" class="small">Toca y di: "Hola, me llamo…"</span></div>
+   <details class="small" style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Mic not working?</summary><ul style="padding-left:18px;margin:6px 0">
+    <li>In Claude, voice input works in Chrome or the Claude desktop app. On a phone, use the phone version.</li>
+    <li>iPhone: Settings › Safari › Microphone › Allow. If Screen Time is on, also allow Microphone and Speech Recognition there.</li>
+    <li>Android Chrome: tap the icon left of the address bar › Permissions › Microphone › Allow.</li>
+    <li>Talk close to the phone in a quiet spot, and tap the mic again when you finish your sentence.</li></ul></details></div>
+  <div class="field"><label for="bkTxt">Respaldo de tu progreso</label><div class="small mut">Copy your progress code here, then paste it in the other version (Claude or phone) so both stay in sync.</div>
+   <textarea id="bkTxt" rows="2" placeholder="Paste a progress code here…" style="margin-top:6px"></textarea>
+   <div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn ghost" id="bkCopy" style="min-height:38px">Copiar mi progreso</button><button class="btn ghost" id="bkLoad" style="min-height:38px">Importar código</button></div></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:16px">
+    <button class="btn ghost" id="resetBtn">Borrar progreso</button>
+    <button class="btn" id="setSave">Guardar</button>
+  </div>
+  <p class="small mut" id="resetMsg"></p>
+</div></div>
+
+<div class="modal" id="howM"><div class="sheet">
+  <h2>¿Cómo se dice…?</h2>
+  <p class="mut">Escribe en inglés lo que quieres decir. Yari te da la frase, tú la dices.</p>
+  <div class="row"><input id="howIn" placeholder="I want to say…"><button class="btn" id="howGo">Ver</button></div>
+  <div id="howOut" style="margin-top:14px"></div>
+  <div style="text-align:right;margin-top:14px"><button class="btn ghost" data-close>Cerrar</button></div>
+</div></div>
+
+<div class="modal" id="sumM"><div class="sheet" id="sumBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DICT={};"hola:hi|como:how (cómo); like; I eat|estas:you are (estás); these|esta:this; is (está)|este:this|esto:this|eso:that|ese:that|que:what (qué); that; than|me:me; myself|te:you (object)|le:to him / to her|nos:us; each other|llamo:I call (me llamo = my name is)|llamas:you call (te llamas = your name is)|llama:calls|mi:my; me (mí)|mis:my|tu:you (tú); your|tus:your|su:his; her; their|yo:I|el:the; he (él)|ella:she|ellos:they|ustedes:you all|nosotros:we|la:the; her; it|los:the; them|las:the; them|lo:it; him|un:a|una:a; one|uno:one|dos:two|tres:three|y:and|o:or|pero:but|porque:because (por qué = why)|si:if (si); yes (sí)|no:no; not|de:of; from|del:of the|en:in; on; at|con:with|sin:without|para:for; to|pa:for; to (short for para)|por:for; by; through|favor:favor (por favor = please)|a:to; at|al:to the|hay:there is / there are|aqui:here|ahi:there|alla:over there|familia:family|es:is|son:they are|soy:I am|eres:you are|somos:we are|estoy:I am|estamos:we are|estan:they are|estaba:was|estuvo:was|fue:was; went|fui:I went|era:was; used to be|puerto:port|rico:rich; tasty|rica:rich; tasty|tranquila:calm; chill|tranquilo:calm; chill|mucho:a lot; much|mucha:a lot of|muchos:many|muchas:many|poco:little; a bit|gusto:pleasure (mucho gusto = nice to meet you)|gusta:is pleasing (me gusta = I like)|conocerte:to meet you|conocer:to meet; to know|gente:people|perdon:sorry; excuse me|entendi:I understood|entiendes:you understand|entender:to understand|repites:you repeat|repetir:to repeat|mas:more|despacio:slowly|se:oneself (se); I know (sé)|dice:says|decir:to say|digo:I say|dime:tell me|espanol:Spanish|ingles:English|significa:means|bregar:to deal with; to struggle with (PR)|bregando:dealing with (PR)|aprendiendo:learning|aprender:to learn|tenme:have (with me) (tenme paciencia = be patient with me)|paciencia:patience|olvido:forgot (olvidó)|palabra:word|palabras:words|abuela:grandmother|abuelo:grandfather|vive:lives|vivo:I live|mama:mom|papa:dad (papá); potato|habla:speaks|hablo:I speak|hablar:to speak|hablaba:used to speak|hablas:you speak|hablamos:we talk|perdi:I lost|cuantos:how many|cuanto:how much|hermanos:siblings|hermano:brother|hermana:sister|tienes:you have|tengo:I have|tiene:has|tener:to have|extrano:I miss; strange|tia:aunt|tio:uncle|primo:cousin|prima:cousin|hace:makes; does|hacer:to do; to make|hice:I did; I made|mejor:best; better|arroz:rice|gandules:pigeon peas|bien:well; very (PR)|unida:close; united|estudio:I study|estudias:you study|estudiar:to study|ingenieria:engineering|industrial:industrial|universidad:university|ano:year (año)|tercer:third|examen:exam|manana:tomorrow; morning|nervioso:nervous|nerviosa:nervous|graduo:I graduate (me gradúo)|viene:comes (que viene = next)|pasantia:internship|verano:summer|cafe:coffee|leche:milk|da:give(s) (¿me da...? = can I get...?)|quiero:I want|quieres:you want|mofongo:mashed fried plantain dish|pollo:chicken|cuenta:check; bill|hambre:hunger|veo:I see|ver:to see|janguear:to hang out (PR)|fin:end (fin de semana = weekend)|semana:week|vamos:let's go; we go|playa:beach|sabado:Saturday|domingo:Sunday|ahora:now|mismo:same (ahora mismo = right now)|chavos:money (PR)|cansada:tired|cansado:tired|cansa:tired (PR, cansada)|cansao:tired (PR, cansado)|hoy:today|wepa:yay! woo! (PR)|buena:good|bueno:good|idea:idea|vemos:we see (nos vemos = see you)|ahorita:in a little while (PR)|ir:to go|voy:I go|vas:you go|va:goes|van:they go|gimnasio:gym|pintar:to paint|pongo:I put (me pongo = I get)|cuando:when|confianza:confidence|antes:before|recuperando:getting back|reune:meets|reunen:they meet|club:club|nueva:new|nuevo:new|vine:I came|practicar:to practice|cada:each; every|gracias:thank you|verdad:truth (de verdad = really)|ay:oh|bendito:blessed (ay bendito = oh my / poor thing)|acho:man, dude (PR, from muchacho)|brutal:awesome (PR)|fiesta:party|nitida:great; cool (PR)|nitido:great; cool (PR)|cogi:I took|guagua:bus|trabajo:work; job|cosas:things|cosa:thing|revolu:a mess; chaos (PR)|casa:house|mesa:table|piso:floor; apartment|todo:all; everything|come:eats|comer:to eat|mima:spoils, pampers|cara:face|perro:dog|carro:car|corre:runs|rapido:fast|calor:heat|buscar:to look for|nada:nothing|na:nothing (PR, short for nada)|pasa:happens|dedo:finger|dia:day|tarde:afternoon; late|tengo:I have|estadistica:statistics|despues:after; later|invito:I invite (yo te invito = my treat)|eh:huh?; okay?|tambien:also|muy:very|malo:bad|grande:big|pequeno:small|adios:goodbye|nena:girl; babe|nene:boy; kid|mana:sis (PR)|mano:bro (PR); hand|pana:buddy (PR)|amiga:friend|amigo:friend|amigos:friends|clase:class|clases:classes|escuela:school|comida:food|agua:water|pan:bread|sobao:soft Puerto Rican bread|quesito:cream cheese pastry|dinero:money|tiempo:time; weather|hora:hour|noche:night|siempre:always|nunca:never|ya:already|todavia:still; yet|donde:where|quien:who|cual:which|algo:something|feliz:happy|triste:sad|contenta:happy|contento:happy|bonita:pretty|bonito:pretty|puedo:I can|puedes:you can|puede:can|sabes:you know|sabe:knows|creo:I think|pienso:I think|necesito:I need|vez:time (occasion)|veces:times|otra:another|otro:another|vida:life|amor:love|corazon:heart|cocina:cooks; kitchen|cocinar:to cook|trabajar:to work|ingeniera:engineer|ingeniero:engineer|llamar:to call|telefono:phone|visitar:to visit|isla:island|boricua:Puerto Rican|puertorriquena:Puerto Rican|puertorriqueno:Puerto Rican|claro:of course|dale:okay; go for it|chevere:cool|oye:hey; listen|mira:look|pues:well; so|entonces:so; then|asi:like this|dios:God|ojala:hopefully|bendicion:blessing|novio:boyfriend|novia:girlfriend|jevo:boyfriend (PR)|jeva:girlfriend (PR)|corillo:group of friends (PR)|chinchorro:roadside food spot (PR)|birras:beers (PR)|china:orange (fruit, PR)|zafacon:trash can (PR)|mahones:jeans (PR)|cuanto:how much|cuesta:costs|quiero:I want|hambre:hunger|sed:thirst|frio:cold|bano:bathroom|ayuda:help|lento:slow|escuchar:to listen|escucha:listen|toca:tap; touch|dilo:say it|siguiente:next|listo:ready; done|lista:ready; list|empezar:to start|frase:phrase|frases:phrases".split('|').forEach(p=>{const i=p.indexOf(':');if(i>0)DICT[p.slice(0,i).trim()]=p.slice(i+1).trim()});
+const wkey=w=>String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const addDays=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+
+const LEVELS=[
+ {name:'Despertando',en:'Waking it back up',guide:'Understands some but speaks in single words or memorized bits. Use very short sentences (5-8 words), the most common words, present tense, slow and clear. It is fine if she answers in English: model the Spanish.'},
+ {name:'Primeras frases',en:'First phrases',guide:'Says short memorized phrases. Short sentences, present tense and "ir a + infinitive", easy yes/no or either/or questions.'},
+ {name:'Conversación básica',en:'Basic conversation',guide:'Makes simple sentences of her own. Add simple preterite and imperfect, open questions about her life.'},
+ {name:'Conversación cómoda',en:'Comfortable conversation',guide:'Talks about past and future with some errors. Normal sentences, opinions, connectors like pero, porque, entonces.'},
+ {name:'Fluidez',en:'Growing fluency',guide:'Handles everyday topics. Natural pace, idioms, some subjunctive (ojalá, quiero que).'},
+ {name:'Confianza',en:'Confident',guide:'Comfortable. Natural Puerto Rican speech, slang, humor, quick topic changes.'}];
+
+const UNITS=[
+ {id:'u1',t:'Hola, soy yo',en:'Introduce yourself',p:[
+  ['¡Hola! ¿Cómo estás?','Hi! How are you?'],['Me llamo {name}.','My name is {name}.'],['Mi familia es de Puerto Rico.','My family is from Puerto Rico.'],
+  ['¿Qué es la que hay?','What\'s up?','Very boricua greeting. A casual answer: "Na\', aquí, tranquila."'],['Aquí, tranquil{a}. ¿Y tú?','Just chilling. And you?'],['Mucho gusto en conocerte.','Nice to meet you.']]},
+ {id:'u2',t:'Frases salvavidas',en:'Lifesaver phrases',p:[
+  ['Perdón, no entendí. ¿Me lo repites?','Sorry, I didn\'t get it. Can you repeat it?'],['Más despacio, por favor.','Slower, please.'],
+  ['¿Cómo se dice "deadline" en español?','How do you say "deadline" in Spanish?','Asking IS speaking. Use this one all the time.'],
+  ['¿Qué significa "bregar"?','What does "bregar" mean?','Bregar means to deal with or struggle with something. Very Puerto Rican.'],
+  ['Estoy aprendiendo, tenme paciencia.','I\'m learning, be patient with me.'],['Se me olvidó la palabra.','I forgot the word.','Literally "the word forgot itself on me". Natives say it all the time.']]},
+ {id:'u3',t:'Mi familia',en:'Family',p:[
+  ['Mi abuela vive en Puerto Rico.','My grandma lives in Puerto Rico.'],['Mi mamá habla español, pero yo lo perdí un poco.','My mom speaks Spanish, but I lost it a little.'],
+  ['¿Cuántos hermanos tienes?','How many siblings do you have?'],['Extraño mucho a mi familia.','I miss my family a lot.'],
+  ['Mi tía hace el mejor arroz con gandules.','My aunt makes the best rice with pigeon peas.'],['Somos una familia bien unida.','We\'re a really close family.','In Puerto Rico "bien" often means "very": bien unida, bien rico.']]},
+ {id:'u4',t:'La universidad',en:'College life',p:[
+  ['Estudio ingeniería industrial.','I study industrial engineering.'],['Estoy en mi tercer año.','I\'m in my third year.'],
+  ['Tengo un examen mañana y estoy bien nervios{a}.','I have an exam tomorrow and I\'m really nervous.'],['¿Qué estudias tú?','What do you study?'],
+  ['Me gradúo el año que viene.','I graduate next year.'],['Hice una pasantía en Orlando este verano.','I did an internship in Orlando this summer.','Hice = I did. Your first past-tense verb to own.']]},
+ {id:'u5',t:'Comida boricua',en:'Food',p:[
+  ['¿Me da un café con leche, por favor?','Can I get a coffee with milk, please?'],['Quiero un mofongo con pollo.','I want a mofongo with chicken.'],
+  ['¡Esto está bien rico!','This is so good!'],['¿Cuánto es?','How much is it?'],
+  ['Tengo un hambre que no veo.','I\'m starving.','Boricua expression: "I\'m so hungry I can\'t see."'],['La cuenta, por favor.','The check, please.']]},
+ {id:'u6',t:'Janguear',en:'Making plans',p:[
+  ['¿Quieres janguear este fin de semana?','Do you want to hang out this weekend?','Janguear comes from English "hang out".'],['Vamos pa\' la playa el sábado.','Let\'s go to the beach on Saturday.','Pa\' = para. Everyone says it.'],
+  ['Ahora mismo no tengo chavos.','I don\'t have money right now.','Chavos = money in Puerto Rico.'],['Estoy bien cansad{a} hoy.','I\'m really tired today.'],
+  ['¡Wepa! Qué buena idea.','Yay! What a good idea.'],['Nos vemos ahorita.','See you in a bit.','In PR, "ahorita" usually means "in a little while", not "right now".']]},
+ {id:'u7',t:'Hablar de mí',en:'About me',p:[
+  ['Me gusta ir al gimnasio por la mañana.','I like going to the gym in the morning.'],['Estoy aprendiendo a pintar.','I\'m learning to paint.'],
+  ['Me pongo nervios{a} cuando hablo español.','I get nervous when I speak Spanish.'],['Quiero hablar español con más confianza.','I want to speak Spanish with more confidence.'],
+  ['Antes hablaba español con mi familia.','I used to speak Spanish with my family.','Hablaba = used to speak (imperfect). Perfect for your story.'],['Poco a poco lo estoy recuperando.','Little by little I\'m getting it back.']]},
+ {id:'u8',t:'El club de español',en:'Your first club meeting',p:[
+  ['Hola, ¿aquí se reúne el club de español?','Hi, is this where the Spanish club meets?'],['Soy nuev{a}. Me llamo {name}.','I\'m new. My name is {name}.'],
+  ['Mi familia es boricua, pero perdí mucho el español.','My family is Puerto Rican, but I lost a lot of my Spanish.'],['Vine a practicar y a conocer gente.','I came to practice and meet people.'],
+  ['¿Cada cuánto se reúnen?','How often do you meet?'],['Gracias por la paciencia, de verdad.','Thanks for being patient, really.']]},
+ {id:'u9',t:'Boricua de corazón',en:'Puerto Rican expressions',p:[
+  ['¡Ay, bendito!','Oh, poor thing! / Oh my!','Used for sympathy, surprise, or tenderness. You\'ll hear it from every abuela.'],['Acho, eso está brutal.','Man, that\'s awesome.','Acho comes from "muchacho". Brutal = awesome.'],
+  ['La fiesta estuvo nítida.','The party was great.','Nítido = great, cool.'],['Cogí la guagua para ir al trabajo.','I took the bus to work.','Guagua = bus in the Caribbean.'],
+  ['Estoy bregando con muchas cosas.','I\'m dealing with a lot of stuff.'],['¡Qué revolú!','What a mess!','Revolú = chaos, a mess.']]}];
+
+const SCEN=[
+ {id:'libre',t:'Charla con Yari',info:'Free conversation. Talk about anything.',role:'Casual chat as Yari, her friend. Topics she may enjoy: her family and Puerto Rican roots, university (industrial engineering), the gym, making art, food, weekend plans. Follow her lead.'},
+ {id:'club',t:'Primer día en el club',info:'Practice for real: Diego runs the Spanish club and you just walked in.',role:'Roleplay. You play Diego, friendly president of a university Spanish conversation club, welcoming her at her first meeting. Ask her name, her background, why she came, and tell her when you meet. Be extra welcoming; many members are learners too.'},
+ {id:'abuela',t:'Llamada con abuela',info:'Abuela Carmen calls from Caguas.',role:'Roleplay. You play Abuela Carmen, her loving, talkative Puerto Rican grandmother calling from Caguas. Ask if she is eating well, about school, when she will visit. Use "mi amor", "nena", "ay bendito".'},
+ {id:'panaderia',t:'En la panadería',info:'Order breakfast at a Puerto Rican bakery in Kissimmee.',role:'Roleplay. You are a cheerful cashier at a Puerto Rican panadería in Kissimmee. Take her order (café, quesitos, sándwich de mezcla, pan sobao), tell the price, chat briefly.'},
+ {id:'finde',t:'Planes del finde',info:'Plan the weekend with your roommate.',role:'Roleplay. You are her roommate planning the weekend: beach, food, a party, how much money everyone has. Suggest options, ask her opinion.'},
+ {id:'clase',t:'Grupo de estudio',info:'Chat with a classmate before an exam.',role:'Roleplay. You are a classmate from Puerto Rico in her engineering study group. Talk about the upcoming exam, classes, internships and plans after graduation.'}];
+
+const SOUNDS=[
+ {t:'Vocales puras',tag:'El #1 para sonar nativa',x:'Spanish has only 5 vowels, always short and pure. English speakers glide them ("ay-ee", "oh-oo") and shrink unstressed vowels to "uh". Keep every vowel crisp, even at the end of words.',ex:[['casa, mesa, piso, todo, uno','Same mouth shape from start to end of each vowel'],['Ana come una banana.','No "uh" sounds: a-na co-me u-na ba-na-na'],['Mi mamá me mima mucho.','Smile on i, round on u']]},
+ {t:'La R suave',tag:'pero, para, cara',x:'A single r between vowels is one quick tap of the tongue, like the "tt" in American "butter" or "dd" in "ladder". Not the English r.',ex:[['pero, para, cara, quiero','Say "potta" fast and you almost said "para"'],['Quiero un café, por favor.','The r in quiero is a tap'],['Ahora mismo no tengo chavos.','']]},
+ {t:'La RR',tag:'perro, carro, arroz',x:'rr, and r at the start of a word, is a trill: the tongue flutters several times. In rural and casual Puerto Rican speech you may hear a raspy back-of-the-throat version (la erre arrastrada). It\'s good to recognize it, but the trill is the safe default. If you can\'t trill yet, say "butter-butter-butter" fast, then "brrr".',ex:[['perro, carro, Ramón, arroz','Relax the tongue and push air'],['Mi tía hace el mejor arroz con gandules.',''],['El perro de Rosa corre rápido.','']]},
+ {t:'La S boricua',tag:'¿Cómo ehtáh?',x:'In Puerto Rico an s at the end of a syllable often softens into a light "h" or disappears: "los dos" sounds like "loh doh", "¿cómo estás?" like "¿cómo ehtáh?". It\'s normal in relaxed speech. When you listen, your brain should fill the s back in.',ex:[['¿Cómo estás?','Casual: ¿cómo ehtáh?'],['Vamos a buscar las cosas.','Casual: vamoh a buhcá lah cosah'],['Nos vemos después.','Casual: noh vemoh dehpuéh']]},
+ {t:'La L boricua',tag:'Puelto Rico',x:'Many Puerto Ricans turn an r at the end of a syllable into an l: "Puerto" sounds like "Puelto", "comer" like "comel", "porque" like "polque". You\'ll hear it constantly. Use it if it feels natural; the app counts both versions as right.',ex:[['Puerto Rico','Casual: Puelto Rico'],['Voy a comer, porque tengo hambre.','Casual: voy a comel, polque tengo hambre'],['¡Qué calor!','Casual: ¡qué calol!']]},
+ {t:'La D que desaparece',tag:'cansao, na\', pa\'',x:'A d between vowels gets very soft or vanishes: "cansado" becomes "cansao", "nada" becomes "na\'", "para" becomes "pa\'". The app accepts these too.',ex:[['Estoy cansada.','Casual: ehtoy cansá'],['No pasa nada.','Casual: no pasa na\''],['Vamos pa\' la playa.','']]},
+ {t:'T y D suaves',tag:'todo, tú, dedo',x:'Spanish t has no puff of air and the tongue touches the back of the teeth. Hold your hand in front of your mouth: "tú" should not blow air like English "two". A d between vowels is soft, close to the "th" in "this".',ex:[['todo, tú, tengo, tarde','No puff of air'],['¿Qué estudias tú?',''],['Mi dedo, mi todo, mi día.','']]},
+ {t:'Ritmo y entonación',tag:'la música del español',x:'Spanish is syllable-timed: every syllable gets about the same time, like a machine gun. Words link together: "¿Qué es la que hay?" flows as one breath. Puerto Rican yes/no questions often end with a falling tone, not rising like English.',ex:[['¿Qué es la que hay?','One breath: qué-e-la-que-hay'],['¿Entiendes?','Try it with a falling tone at the end'],['Poco a poco lo estoy recuperando.','Equal beat on every syllable']]}];
+
+const LADDER=['Dile tu presentación a Yari 5 veces (lección "El club de español")','Haz el roleplay "Primer día en el club" 3 veces','Mándale una nota de voz en español a un familiar','Busca cuándo se reúne un club de español o de conversación en tu universidad','Ve a una reunión solo a escuchar (sí cuenta)','Di tu presentación en el club. ¡Wepa!'];
+const PATH=[['Diciembre','Lecciones 1 y 2, vocales puras, 5 minutos al día con Yari'],['Enero','Lecciones 3 y 4, la R suave y la RR, una historia de Escuchar al día'],['Febrero','Lecciones 5 y 6, roleplays de panadería y planes, la S y la L boricua'],['Marzo','Lección 7 y 8, el roleplay del club varias veces'],['Abril','Lección 9, conversación libre 10 minutos, notas de voz a la familia'],['Mayo','Tu meta: hablar frases básicas cómoda, y tu primera visita al club']];
+
+/* ---------- state ---------- */
+const KEY='hablao.v1';
+const DEF=()=>({v:1,name:'Anneliz',g:'f',level:1.8,start:today(),units:{},cards:{},days:{},mist:[],ladder:{},gloss:{},about:[],heard:[],accent:null,chat:null,convos:0,onb:false,set:{rate:0.9,voice:'airy',auto:true,play:true,en:true,lang:'es-US'},updated:0});
+let S=DEF();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(DEF(),JSON.parse(raw))}catch(e){}
+let db=null,uid=null,saving=false,saveAgain=false;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
+async function pushDb(){if(!db||!uid)return;if(saving){saveAgain=true;return}saving=true;
+ try{await db.collection('data/users/'+uid).doc('state').set(JSON.parse(JSON.stringify(S)))}catch(e){}
+ saving=false;if(saveAgain){saveAgain=false;pushDb()}}
+const fill=s=>String(s).replace(/\{name\}/g,S.name||'Anneliz').replace(/\{a\}/g,S.g==='m'?'o':'a');
+function logSpeech(text){const n=String(text||'').trim().split(/\s+/).filter(Boolean).length;if(!n)return;const d=today();S.days[d]=S.days[d]||{w:0,t:0};S.days[d].w+=n;S.days[d].t+=1;
+ const ks=Object.keys(S.days).sort();while(ks.length>150)delete S.days[ks.shift()];save();renderTop()}
+function streak(){let d=today(),n=0;if(!S.days[d])d=addDays(d,-1);while(S.days[d]){n++;d=addDays(d,-1)}return n}
+
+/* ---------- capabilities ---------- */
+let sample=null,dict=null,tts=null,ttsDenied=false,dictDenied=false;
+const C=window.claude&&window.claude.use?window.claude:null;
+function use(n){return C?C.use(n).catch(()=>null):Promise.resolve(null)}
+use('sample').then(x=>{sample=x;renderCaps()});
+use('tts').then(x=>{tts=x;if(tts&&tts.onState)tts.onState(({state})=>setStage(state==='speaking'?'speaking':(listening?'listening':'')))});
+use('dictation').then(x=>{dict=x||(C?null:makeRec());if(dict)wireDict();renderCaps()});
+Promise.all([use('db'),use('user')]).then(async([d,u])=>{if(!d||!u)return;try{uid=await u.id()}catch(e){return}if(!uid)return;db=d;
+ try{const snap=await db.collection('data/users/'+uid).doc('state').get();  if(snap.exists){const r=snap.data();if(r&&(r.updated||0)>(S.updated||0)){S=Object.assign(DEF(),JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll()}else if((S.updated||0)>(r.updated||0))pushDb()}
+  else if(S.onb&&!(snap.metadata&&snap.metadata.fromCache))pushDb()}catch(e){}});
+function renderCaps(){
+ $('#micChat').classList.toggle('off',!dict||dictDenied);
+ const n=[];if(!C)n.push('Phone version: chatting with Yari lives in the Claude version. Lessons, Repaso, Acento and Escuchar work here free.');else if(!sample)n.push('AI tutor needs the Claude app or claude.ai to answer.');if(!dict||dictDenied)n.push('Voice input works in Chrome or the Claude desktop app; you can type meanwhile.');
+ $('#capNote').textContent=n.join(' ');}
+
+
+function tw(text){return String(text??'').split(/(\s+)/).map(tok=>{if(!tok||/^\s+$/.test(tok))return tok;const m=tok.match(/^([^A-Za-zÀ-ÿ]*)(.*?)([^A-Za-zÀ-ÿ']*)$/);if(!m||!m[2])return esc(tok);return esc(m[1])+`<span class="w" data-w="${esc(m[2])}">${esc(m[2])}</span>`+esc(m[3])}).join('')}
+function lookup(w){const k=wkey(w);if(!k)return'';return(S.gloss&&S.gloss[k])||DICT[k]||''}
+function addGloss(g){if(!g||typeof g!=='object')return;S.gloss=S.gloss||{};for(const[k,v]of Object.entries(g)){const kk=wkey(k);if(kk&&v)S.gloss[kk]=String(v).slice(0,80)}const ks=Object.keys(S.gloss);while(ks.length>900)delete S.gloss[ks.shift()];save()}
+function makeRec(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null;const cb={};
+ return{onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f,
+  start(){return new Promise((res,rej)=>{try{r=new R();r.lang=(S.set&&S.set.lang)||'es-US';r.interimResults=true;r.continuous=true;
+   r.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)cb.f&&cb.f({text:x[0].transcript.trim()});else im+=x[0].transcript}cb.p&&cb.p({text:im.trim()})};
+   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'})};
+   r.onend=()=>cb.s&&cb.s({state:'idle',reason:'stopped'});r.start();cb.s&&cb.s({state:'listening'});res()}catch(e){rej(e)}})},
+  stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+const pop=document.createElement('div');pop.className='pop';pop.hidden=true;document.body.appendChild(pop);
+let popW=null,hovT;const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+function showPop(el){const w=el.dataset.w,en=lookup(w);popW={w,en,el,ctx:(el.parentElement&&el.parentElement.textContent||'').slice(0,200)};
+ pop.innerHTML=`<div class="pw">${esc(w)}</div><div class="pe">${en?esc(en):'<span class="mut">Not in my dictionary yet.</span>'}</div><div class="pa"><button data-pa="play">Escuchar</button>${en?'<button data-pa="save">Guardar en Repaso</button>':(sample?'<button data-pa="ask">Pregúntale a Yari</button>':'')}</div>`;
+ pop.hidden=false;const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+ const x=clamp(r.left+r.width/2-pw/2,8,innerWidth-pw-8)+scrollX;const y=(r.top-ph-8<64?r.bottom+8:r.top-ph-8)+scrollY;pop.style.left=x+'px';pop.style.top=y+'px'}
+function hidePop(){pop.hidden=true;popW=null}
+document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.w');if(w){e.stopPropagation();e.preventDefault();if(popW&&popW.el===w)hidePop();else showPop(w);return}if(!(e.target.closest&&e.target.closest('.pop')))hidePop()},true);
+document.addEventListener('mouseover',e=>{if(!fine)return;const w=e.target.closest&&e.target.closest('.w'),inPop=e.target.closest&&e.target.closest('.pop');clearTimeout(hovT);
+ if(w){if(!popW||popW.el!==w)hovT=setTimeout(()=>showPop(w),300)}else if(!inPop&&popW)hovT=setTimeout(hidePop,450)});
+window.addEventListener('scroll',()=>{if(popW&&!fine)hidePop()},{passive:true});
+pop.onclick=async e=>{const b=e.target.closest('button');if(!b||!popW)return;const P=popW;
+ if(b.dataset.pa==='play')say(P.w,0.8);
+ if(b.dataset.pa==='save'){addCard(P.w,P.en,'palabra');toast('Guardada en Repaso')}
+ if(b.dataset.pa==='ask'){b.disabled=true;b.textContent='Preguntando…';try{const r=await askJ(`Spanish word "${P.w}" in this sentence: "${P.ctx}". Give its English meaning in this context (max 6 words), adding (PR) if it is Puerto Rican slang. Return ONLY JSON {"en":""}`);if(r&&r.en){addGloss({[P.w]:r.en});if(popW===P)showPop(P.el)}}catch(err){toast(errMsg(err))}}};
+
+/* ---------- speech out ---------- */
+let stageMode='';
+function setStage(m){stageMode=m;const st=$('#stage');st.classList.toggle('speaking',m==='speaking');st.classList.toggle('listening',m==='listening');
+ $('#stageSt').textContent=m==='speaking'?'Hablando… toca aquí para pararla':m==='listening'?'Te escucho…':m==='thinking'?'Pensando…':'Tu pana de Bayamón. Sin presión.'}
+function webVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/es[-_]PR/i.test(x.lang))||v.find(x=>/es[-_](US|MX|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))}
+async function say(text,rate){text=String(text||'').slice(0,1900);if(!text)return;const r=rate||S.set.rate;
+ if(listening)return;
+ if(tts&&!ttsDenied){try{await tts.speak(text,{language:'es',rate:r,voice:S.set.voice});return}catch(e){if(e&&e.code==='not_granted')ttsDenied=true;else return}}
+ try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='es-US';const v=webVoice();if(v)u.voice=v;u.rate=r;setStage('speaking');u.onend=u.onerror=()=>{setStage('');res()};speechSynthesis.speak(u);setTimeout(res,30000)})}catch(e){}}
+function stopSay(){try{tts&&tts.stop&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- speech in ---------- */
+let listening=false,finishing=false,buf='',part='',target=null;
+function wireDict(){
+ dict.onPartial(({text})=>{part=text||'';showLive()});
+ dict.onFinal(({text})=>{if(text)buf+=(buf?' ':'')+text;part='';showLive()});
+ dict.onState(({state})=>{const was=listening;listening=state==='listening';micUI();
+  if(!listening&&was){const f=finishing;finishing=false;finish(f)}});}
+function showLive(){const t=(buf+' '+part).trim();const el=target&&target.live?target.live:$('#live');if(el)el.textContent=t?'“'+t+'”':(listening?'Te escucho…':'')}
+function micUI(){$$('.mic').forEach(m=>m.classList.toggle('on',listening&&m===(target&&target.btn)));setStage(listening?'listening':'');showLive()}
+function micPress(t){
+ if(!dict||dictDenied){toast(dictDenied?'Mic permission was declined. Type instead.':'Voice input isn\'t available in this view. Try Chrome or the Claude desktop app, or type.');return}
+ if(listening){finishing=true;dict.stop().catch(()=>{});return}
+ stopSay();target=t;buf='';part='';
+ dict.start().catch(e=>{const c=e&&(e.code||e);if(c==='not_granted'){dictDenied=true;renderCaps()}toast('Mic didn\'t start. Try again or type.')});
+ listening=true;micUI();}
+function finish(byUser){const t=(buf+' '+part).trim();buf='';part='';const tg=target;target=null;showLive();if(tg&&tg.live)tg.live.textContent='';
+ if(!tg)return;tg.done(t,byUser)}
+
+/* ---------- Claude ---------- */
+function parseJ(t){t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{code:'bad'};return JSON.parse(t.slice(a,b+1))}
+async function askJ(prompt,tier){if(!sample)throw{code:'none'};if(navigator.onLine===false)throw{code:'offline'};const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);
+ try{const o={cache:false,signal:ac.signal};if(tier)o.modelTier=tier;const r=await sample(prompt,o);return parseJ(r.text)}catch(e){if(ac.signal.aborted)throw{code:'timeout'};throw e}finally{clearTimeout(to)}}
+function errMsg(e){const c=e&&e.code;return c==='timeout'?'Yari took too long to answer. Tap Reintentar.':c==='offline'?'You seem to be offline. Check your connection and tap Reintentar.':c==='bad'?'Yari\'s answer came back garbled. Tap Reintentar.':c==='none'?'The AI tutor only answers inside Claude (claude.ai or the Claude app).':c==='rate_limited'?'Yari needs a short break (rate limit). Try again in a minute.':c==='not_granted'?'AI access was declined for this page.':'Something went wrong. Try again.'}
+function learner(){const L=clamp(Math.round(S.level),1,6),lv=LEVELS[L-1];
+ return `LEARNER: ${S.name||'the learner'} (use ${S.g==='m'?'masculine':'feminine'} forms for her/him). A Puerto Rican heritage speaker in college in Florida who spoke Spanish as a little kid, stopped, and now understands more than she can say. Goal: speak basic Spanish comfortably and get her accent back by May. She feels shy and judged speaking Spanish, so this must feel safe, fun, and judgment-free.
+LEVEL ${S.level.toFixed(1)}/6 "${lv.name}": ${lv.guide}
+Things she recently got wrong (recycle them naturally): ${S.mist.slice(-6).map(m=>m.better).join(' | ')||'none yet'}
+What you know about her from past chats (bring one up naturally now and then, never all at once): ${(S.about||[]).slice(-14).join('; ')||'nothing yet'}`}
+const YARI=`You are Yari, a warm, funny 26-year-old from Bayamón, Puerto Rico who lives in Orlando now. You talk like a real friend, not a textbook: natural Puerto Rican Spanish with everyday boricua words when they fit (guagua, chavos, janguear, acho, wepa, nena/nene, bregar, nítido, brutal, ahorita, mana, "¿qué es la que hay?", "ay bendito"), but you stay clear and adjust to her level.`;
+
+/* ---------- conversation ---------- */
+let mode='libre',turns=[],busy=false,sugs=[];
+function modeObj(){if(mode.startsWith('unit:')){const u=UNITS.find(x=>x.id===mode.slice(5));return{id:mode,t:'Úsalo: '+u.t,info:'Use the phrases from "'+u.t+'" in a real chat.',role:'Casual conversation designed so she gets to use these phrases from her lesson: '+u.p.map(p=>fill(p[0])).join(' / ')+'. Steer topics so each can come up, and praise her when she uses one.'}}return SCEN.find(s=>s.id===mode)||SCEN[0]}
+function renderModes(){const list=[...SCEN];if(mode.startsWith('unit:'))list.unshift(modeObj());
+ $('#modes').innerHTML=list.map(s=>`<button data-m="${esc(s.id)}" class="${s.id===mode?'on':''}">${esc(s.t)}</button>`).join('');$('#modeInfo').textContent=modeObj().info}
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;startConvo(b.dataset.m)};
+function startConvo(m){mode=m;turns=[];sugs=[];saveChat();renderModes();renderLog();turn(null)}
+function transcript(){return turns.slice(-14).map(t=>(t.who==='me'?'Learner: ':'Yari: ')+t.es).join('\n')}
+async function turn(userText){
+ if(busy)return;
+ if(userText){turns.push({who:'me',es:userText});logSpeech(userText)}
+ if(!sample){renderLog();if(!userText)return;turns.push({who:'sys',es:errMsg({code:'none'})});renderLog();return}
+ busy=true;sugs=[];renderLog(true);setStage('thinking');
+ const m=modeObj();
+ const p=`${YARI}
+${learner()}
+SCENE: ${m.role}
+RULES:
+- "reply": Spanish only, 1-3 short sentences at her level, reacting like a real person (interest, a tiny bit about yourself), and end with an easy question or prompt so she keeps talking. She should talk more than you.
+- If she uses English or Spanglish, that's fine: understand it and keep going; put the Spanish way to say it in feedback.
+- Her text comes from speech recognition, and her heritage/US accent gets misheard sometimes. Ignore missing accent marks, punctuation and capitals. If words look like a mishearing (English words that sound like Spanish, e.g. "yo say" = "yo sé", "kay tal" = "qué tal", "para" heard as "pare"), work out what she meant and answer THAT. Never "correct" something that is probably a recognition error; correct only real grammar or word-choice issues. Never correct spelling.
+- If she asks you to repeat, go slower, explain, or say it in English, do it kindly and briefly, then continue in Spanish.
+- Keep it varied: don't repeat questions already asked in this conversation, and move to a fresh angle if a topic runs dry.
+- "feedback": at most ONE correction, the most useful one. If what she said is understandable and natural enough for her level, ok=true and better="". Puerto Rican forms are correct. Be kind and short; never shame.
+- "level_signal": 1 if she handled this easily with longer accurate Spanish, -1 if she seemed lost or used mostly English, else 0.
+- "suggestions": 2 short things she could say next, in Spanish, at her level.
+CONVERSATION SO FAR:
+${transcript()||'(none)'}
+${userText?'SHE JUST SAID: "'+userText+'"':'Start the conversation now with a friendly opening line for this scene. Feedback ok=true.'}
+Return ONLY JSON: {"reply":"","reply_en":"","feedback":{"ok":true,"better":"","better_en":"","why":""},"level_signal":0,"suggestions":["",""],"gloss":{"palabra":"English meaning in this sentence"}}
+"gloss": every word in your reply that a learner at her level might not know (up to 12), keyed exactly as written in the reply, short English meaning; mark Puerto Rican slang with (PR).`;
+ try{const r=await askJ(p);
+  if(userText){const me=turns[turns.length-1];me.fb=r.feedback||{ok:true};
+   if(me.fb&&!me.fb.ok&&me.fb.better){S.mist.push({said:userText,better:me.fb.better,en:me.fb.better_en||''});S.mist=S.mist.slice(-40);addCard(me.fb.better,me.fb.better_en||'','chat')}
+   const sig=Number(r.level_signal)||0;S.level=clamp(S.level+0.04*clamp(sig,-1,1),1,6);save();renderTop()}
+  turns.push({who:'yari',es:String(r.reply||''),en:String(r.reply_en||''),showEn:S.set.en});
+  addGloss(r.gloss);sugs=Array.isArray(r.suggestions)?r.suggestions.slice(0,3).map(String):[];
+  busy=false;setStage('');saveChat();renderLog();if(S.set.play)say(r.reply)}
+ catch(e){busy=false;setStage('');turns.push({who:'sys',es:errMsg(e),retry:userText||'__start'});renderLog()}}
+function saveChat(){S.chat={mode,turns:turns.slice(-30).filter(t=>t.who!=='sys')};save()}
+function renderLog(thinking){
+ $('#log').innerHTML=turns.map((t,i)=>{
+  if(t.who==='sys')return `<div class="small mut" style="text-align:center">${esc(t.es)}${t.retry?` <button class="btn ghost" data-a="retry" data-i="${i}" style="min-height:34px;padding:4px 12px;font-size:14px">Reintentar</button>`:''}</div>`;
+  if(t.who==='yari')return `<div class="b yari"><div class="es">${tw(t.es)}</div>${t.showEn&&t.en?`<div class="en">${esc(t.en)}</div>`:''}<div class="acts"><button data-a="play" data-i="${i}">Escuchar</button><button data-a="slow" data-i="${i}">Lento</button><button data-a="en" data-i="${i}">${t.showEn?'Ocultar inglés':'Inglés'}</button><button data-a="simp" data-i="${i}">Más simple</button></div></div>`;
+  const f=t.fb;let fb='';
+  if(f&&f.dismissed)fb=`<div class="fb good small">Corrección descartada. ¡Tú sabes lo que dijiste!</div>`;else if(f&&f.ok)fb=`<div class="fb good small">Bien dicho. Suena natural.</div>`;
+  else if(f&&f.better)fb=`<div class="fb"><div class="small mut">Más natural:</div><div class="better">${tw(f.better)}</div>${f.why?`<div class="small">${esc(f.why)}</div>`:''}<div class="acts"><button data-a="pb" data-i="${i}">Escuchar</button><button data-a="dis" data-i="${i}">El mic me entendió mal</button></div></div>`;
+  return `<div class="b me"><div class="es">${esc(t.es)}</div>${fb}</div>`}).join('')+(thinking?'<div class="think">Yari está pensando…</div>':'');
+ $('#sugs').innerHTML=sugs.length?'<span class="small mut" style="align-self:center">Ideas, dilas en voz alta:</span>'+sugs.map((s,i)=>`<button data-s="${i}">${esc(s)}</button>`).join(''):'';
+ if(!turns.length)$('#log').innerHTML=`<div class="card"><h3>¿Lista?</h3><p class="mut">Pick a conversation above. Tap the coral mic, talk, then tap again when you finish. Say whatever you can, even half in English. Yari answers in Spanish and gently shows you a more natural way to say it.</p><p class="small mut">Tip: tap any Spanish word (or hover with a mouse) to see it in English.</p><button class="btn flam" id="go1">Empezar a hablar</button></div>`;
+ const g=$('#go1');if(g)g.onclick=()=>startConvo(mode);
+ const L=$('#log');L.lastElementChild&&turns.length&&L.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('#log').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,t=turns[i];if(!t)return;
+ if(b.dataset.a==='retry'){if(busy)return;const txt=t.retry;turns.splice(i,1);if(txt!=='__start'&&turns[i-1]&&turns[i-1].who==='me'&&turns[i-1].es===txt)turns.splice(i-1,1);turn(txt==='__start'?null:txt);return}
+ if(b.dataset.a==='dis'){const bt=t.fb&&t.fb.better;if(bt){const k=cid(bt);if(S.cards[k]&&S.cards[k].src==='chat'&&S.cards[k].box===0)delete S.cards[k];S.mist=S.mist.filter(m=>m.better!==bt)}t.fb={ok:true,dismissed:true};saveChat();renderLog();return}
+ if(b.dataset.a==='simp'){b.disabled=true;b.textContent='…';try{const x=await askJ(`${learner()}\nRewrite this Spanish line so it is much simpler for her: shorter, the most common words, same meaning, still a Puerto Rican feel. Line: "${t.es}"\nReturn ONLY JSON {"es":"","en":"","gloss":{"palabra":"English"}}`,'quick');if(x&&x.es){t.es=String(x.es);t.en=String(x.en||'');t.showEn=true;addGloss(x.gloss);saveChat();renderLog();say(t.es,0.8)}}catch(err){toast(errMsg(err));renderLog()}return}
+ if(b.dataset.a==='play')say(t.es);if(b.dataset.a==='slow')say(t.es,0.7);if(b.dataset.a==='pb')say(t.fb.better,0.85);
+ if(b.dataset.a==='en'){t.showEn=!t.showEn;renderLog()}};
+$('#sugs').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;const s=sugs[+b.dataset.s];say(s,0.85);toast('Ahora dilo tú, con el mic')};
+function sendText(){const v=$('#chatIn').value.trim();if(!v||busy)return;$('#chatIn').value='';if(!turns.length){turns=[];}turn(v)}
+$('#sendChat').onclick=sendText;$('#chatIn').onkeydown=e=>{if(e.key==='Enter')sendText()};
+$('#micChat').onclick=()=>micPress({btn:$('#micChat'),live:$('#live'),done:(t,byUser)=>{if(!t)return;if(S.set.auto&&byUser&&!busy)turn(t);else{$('#chatIn').value=t;$('#chatIn').focus()}}});
+$('#endBtn').onclick=summary;
+async function summary(){const mine=turns.filter(t=>t.who==='me');if(mine.length<2){toast('Say a few things first, then get your summary.');return}
+ if(!sample){toast(errMsg({code:'none'}));return}
+ openM('sumM');$('#sumBox').innerHTML='<h2>Resumen</h2><p class="think">Yari está repasando la conversación…</p>';
+ try{const r=await askJ(`${YARI}
+${learner()}
+Review this practice conversation and coach her warmly and specifically. Be honest but encouraging. Judge level on the 1-6 scale described.
+CONVERSATION:
+${transcript()}
+Return ONLY JSON: {"facts":["new personal facts she shared about herself (family, school, hobbies, plans), short English; [] if none"],"wins":["2-3 specific things she did well, in English"],"work_on":[{"es":"a natural Spanish phrase she needed or got wrong","en":"English","note":"short tip"}],"next_goal":"one small concrete goal for next time, in English","level_estimate":2.0}
+Give 2-4 work_on items.`);
+  if(Array.isArray(r.facts)){S.about=S.about||[];r.facts.slice(0,5).forEach(f=>{f=String(f).slice(0,120);if(f&&!S.about.includes(f))S.about.push(f)});S.about=S.about.slice(-25)}
+  const w=Array.isArray(r.work_on)?r.work_on.slice(0,4):[];w.forEach(x=>x&&x.es&&addCard(String(x.es),String(x.en||''),'resumen'));
+  const est=Number(r.level_estimate);if(est>=1&&est<=6)S.level=clamp(S.level*0.7+est*0.3,1,6);S.convos++;save();renderTop();
+  $('#sumBox').innerHTML=`<h2>¡Buen trabajo!</h2><h3 style="margin-top:14px">Lo que hiciste bien</h3><ul>${(Array.isArray(r.wins)?r.wins:[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3>Para practicar (ya están en tu Repaso)</h3>${w.map(x=>`<div class="ex"><button class="ico sm" data-p="${esc(x.es)}" aria-label="Escuchar">${IC.play}</button><div class="t">${tw(x.es)}<small>${esc(x.en)}${x.note?' · '+esc(x.note):''}</small></div></div>`).join('')}
+  <div class="note"><b>Próxima meta:</b> ${esc(r.next_goal||'')}</div><p class="small mut">Nivel ahora: ${S.level.toFixed(1)} · ${esc(LEVELS[Math.round(S.level)-1].name)}</p><div style="text-align:right"><button class="btn" data-close>Listo</button></div>`}
+ catch(e){$('#sumBox').innerHTML=`<p>${esc(errMsg(e))}</p><button class="btn" data-close>Cerrar</button>`}}
+$('#sumBox').onclick=e=>{const b=e.target.closest('[data-p]');if(b)say(b.dataset.p,0.85)};
+
+/* how do you say */
+$('#howBtn').onclick=()=>{openM('howM');$('#howIn').focus()};
+$('#howGo').onclick=async()=>{const q=$('#howIn').value.trim();if(!q)return;if(!sample){$('#howOut').textContent=errMsg({code:'none'});return}
+ $('#howOut').innerHTML='<p class="think">Buscando la mejor forma…</p>';
+ try{const r=await askJ(`${learner()}
+She wants to say this in Spanish: "${q}". Give the most natural way a young Puerto Rican would say it, simple enough for her level. Return ONLY JSON: {"es":"","pr_casual":"more casual boricua version or same","note":"one short tip in English"}`);
+  const es=String(r.es||'');$('#howOut').innerHTML=`<div class="phrase" style="font-size:26px">${tw(es)}</div>${r.pr_casual&&r.pr_casual!==es?`<p>Más boricua: <b>${esc(r.pr_casual)}</b></p>`:''}<p class="small mut">${esc(r.note||'')}</p><div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="howPlay">Escuchar</button><button class="btn" id="howUse">Practicar y guardar</button></div>`;
+  $('#howPlay').onclick=()=>say(es,0.85);$('#howUse').onclick=()=>{addCard(es,q,'pregunta');closeM('howM');toast('Guardada en tu Repaso. Ahora dila con el mic.');say(es,0.85)}}
+ catch(e){$('#howOut').textContent=errMsg(e)}};
+$('#howIn').onkeydown=e=>{if(e.key==='Enter')$('#howGo').click()};
+
+/* ---------- scoring ---------- */
+function normW(w){w=w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');if(!w)return'';
+ if(w==='para')return'pa';w=w.replace(/ado$/,'ao').replace(/ada$/,'a').replace(/ido$/,'io').replace(/s$/,'').replace(/r$/,'l').replace(/r(?=[^aeiou])/g,'l').replace(/s(?=[^aeiou])/g,'').replace(/v/g,'b').replace(/h/g,'').replace(/ll/g,'y').replace(/z/g,'s').replace(/c(?=[ei])/g,'s');return w}
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const sim=(a,b)=>a===b||(a.length>3&&lev(a,b)<=1)||(a.length>6&&lev(a,b)<=2);
+function scoreIt(targetText,said){const tw=targetText.split(/\s+/).filter(Boolean),tn=tw.map(normW),sn=said.split(/\s+/).map(normW).filter(Boolean);
+ const n=tn.length,m=sn.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=tn[i-1]&&sim(tn[i-1],sn[j-1])?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
+ const hit=Array(n).fill(false);let i=n,j=m;while(i>0&&j>0){if(tn[i-1]&&sim(tn[i-1],sn[j-1])&&D[i][j]===D[i-1][j-1]+1){hit[i-1]=true;i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}
+ const valid=tn.filter(Boolean).length||1;const sc=Math.round(100*hit.filter(Boolean).length/valid);
+ return{sc,hit,html:tw.map((w,k)=>`<span class="${hit[k]||!tn[k]?'hit':'miss'}">${esc(w)}</span>`).join(' ')}}
+function verdict(sc){return sc>=85?['¡Wepa!','var(--ok)']:sc>=60?['¡Casi!','var(--warn)']:['Otra vez, tú puedes','var(--flam)']}
+function scoreHTML(r,said,ov){const[v,c]=verdict(r.sc);return `<div class="score"><span class="big" style="color:${c}">${r.sc}%</span><div><b>${v}</b><div class="small">${r.html}</div><div class="small mut">Te escuché: “${esc(said)}”</div>${ov&&r.sc<85?'<button class="btn ghost" data-ov style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:6px">Lo dije bien, el mic se equivocó</button>':''}</div></div>`}
+function noteMiss(target,said,r){if(r.sc>=85)return;const miss=target.split(/\s+/).filter((w,k)=>!r.hit[k]).map(w=>w.replace(/[¿?¡!.,;:"“”]/g,'')).filter(Boolean);if(!miss.length)return;S.heard=S.heard||[];S.heard.push({t:target,h:said,m:miss});S.heard=S.heard.slice(-60);save()}
+
+/* ---------- SRS ---------- */
+const INT=[0,1,2,4,8,16,32];
+const cid=s=>'c'+[...normW(s)+s.toLowerCase()].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36);
+function addCard(es,en,src){es=String(es).trim();if(!es)return;const id=cid(es);if(S.cards[id])return;S.cards[id]={es,en:String(en||''),box:0,due:today(),src};
+ const ids=Object.keys(S.cards);if(ids.length>400)delete S.cards[ids[0]];save()}
+function grade(id,sc){const c=S.cards[id];if(!c)return;c.box=sc>=80?Math.min(6,c.box+1):sc>=55?Math.max(1,c.box):1;c.due=addDays(today(),INT[c.box]);save()}
+const due=()=>Object.entries(S.cards).filter(([,c])=>c.due<=today());
+
+/* ---------- lessons ---------- */
+function unitMastery(u){return u.p.filter(p=>{const c=S.cards[cid(fill(p[0]))];return c&&c.box>=2}).length}
+function renderUnits(){$('#units').innerHTML=UNITS.map((u,i)=>{const m=unitMastery(u);return `<button class="card unit" data-u="${u.id}"><span class="n">Lección ${i+1}${S.units[u.id]?' · completada':''}</span><h3>${esc(u.t)}</h3><span class="mut small">${esc(u.en)} · ${u.p.length} frases</span><div class="bar"><i style="width:${Math.round(100*m/u.p.length)}%"></i></div><span class="small mut">${m}/${u.p.length} dominadas</span></button>`}).join('')}
+$('#units').onclick=e=>{const b=e.target.closest('[data-u]');if(b)openUnit(b.dataset.u)};
+let L=null;
+function openUnit(id){const u=UNITS.find(x=>x.id===id);L={u,i:0,res:[]};$('#unitList').hidden=true;$('#drillBox').hidden=false;drawDrill()}
+function closeUnit(){L=null;$('#unitList').hidden=false;$('#drillBox').hidden=true;renderUnits()}
+function drawDrill(){const{u,i}=L,box=$('#drillBox');
+ if(i>=u.p.length){S.units[u.id]=true;S.lessonDay=today();u.p.forEach(p=>addCard(fill(p[0]),fill(p[1]),u.id));save();
+  const rs=L.res.filter(x=>x!=null),avg=Math.round(rs.reduce((a,b)=>a+b,0)/(rs.length||1));
+  box.innerHTML=`<div class="card"><h2>¡Lección completada!</h2><p>Promedio: <b>${avg}%</b>. Las frases ya están en tu Repaso.</p><p class="mut">Último paso, el más importante: usa estas frases en una conversación de verdad con Yari.</p><div class="row" style="flex-wrap:wrap"><button class="btn flam" id="apply">Úsalo con Yari</button><button class="btn ghost" id="back">Volver a lecciones</button></div></div>`;
+  $('#apply').onclick=()=>{closeUnit();go('hablar');startConvo('unit:'+u.id)};$('#back').onclick=closeUnit;return}
+ const [es0,en0,note]=u.p[i],es=fill(es0),en=fill(en0);
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn ghost" id="back" style="min-height:38px;padding:6px 14px">← Lecciones</button><span class="pill">${esc(u.t)} · ${i+1}/${u.p.length}</span></div>
+ <div class="steps">${u.p.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+ <div class="card"><div class="phrase">${tw(es)}</div><div class="mut" style="font-size:18px">${esc(en)}</div>${note?`<div class="note">${esc(note)}</div>`:''}
+ <div class="row" style="flex-wrap:wrap;margin-top:14px"><button class="btn ghost" id="pl">Escuchar</button><button class="btn ghost" id="sl">Lento</button><button class="mic" id="dm" aria-label="Decir la frase">${IC.mic}</button><span class="small mut">Escucha, después toca el mic y dilo.</span></div>${recUI('d'+u.id+i,es)}
+ <div class="live" id="dlive"></div><div id="dres"></div>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="nx">${i===u.p.length-1?'Terminar':'Siguiente'}</button></div></div>`;
+ $('#back').onclick=closeUnit;$('#pl').onclick=()=>say(es);$('#sl').onclick=()=>say(es,0.7);
+ $('#nx').onclick=()=>{L.i++;drawDrill()};
+ let best=0;const gradeD=sc=>{best=Math.max(best,sc);L.res[L.i]=best;const c=S.cards[cid(es)];if(c)grade(cid(es),best)};
+ $('#dm').onclick=()=>micPress({btn:$('#dm'),live:$('#dlive'),done:t=>{if(!t)return;logSpeech(t);const r=scoreIt(es,t);noteMiss(es,t,r);gradeD(r.sc);$('#dres').innerHTML=scoreHTML(r,t,true);const ov=$('#dres [data-ov]');if(ov)ov.onclick=()=>{gradeD(85);$('#dres').innerHTML='<p class="small"><b>Anotado como bien.</b> El mic a veces se equivoca, sobre todo con acentos. Si dudas, compara tu voz con la de Yari.</p>'}}});
+ if(S.set.play)setTimeout(()=>say(es),150)}
+
+/* ---------- review ---------- */
+let R=null;
+function renderReview(){const box=$('#reviewBox'),d=due();
+ if(!R||!R.q.length){const total=Object.keys(S.cards).length;
+  box.innerHTML=`<div class="card"><div class="stat"><div class="v">${d.length}</div><div class="mut">frases para repasar hoy · ${total} en total</div></div>
+  ${d.length?'<button class="btn flam" id="rgo" style="margin-top:12px">Empezar repaso</button>':total?'<p>Todo al día. ¡Nítido! Vuelve mañana.</p>':'<p class="mut">Completa una lección o habla con Yari: las frases nuevas y tus correcciones aparecen aquí.</p>'}</div>`;
+  const g=$('#rgo');if(g)g.onclick=()=>{R={q:d.map(x=>x[0]).sort(()=>Math.random()-.5).slice(0,20),shown:false,done:0};renderReview()};return}
+ const id=R.q[0],c=S.cards[id];if(!c){R.q.shift();return renderReview()}
+ box.innerHTML=`<div class="card"><span class="pill">${R.done+1} de ${R.done+R.q.length}</span><p class="mut" style="margin-top:14px">Dilo en español:</p><div class="phrase">${esc(c.en||'(sin traducción)')}</div>
+ <div id="rans" ${R.shown?'':'hidden'}><div class="note" style="font-size:20px;font-weight:600">${tw(c.es)}</div></div>
+ <div class="row" style="flex-wrap:wrap;margin-top:12px"><button class="mic" id="rm" aria-label="Responder">${IC.mic}</button><button class="btn ghost" id="rshow">No sé, muéstrame</button><button class="btn ghost" id="rpl" ${R.shown?'':'hidden'}>Escuchar</button></div>${recUI('r'+id,c.es)}
+ <div class="live" id="rlive"></div><div id="rres"></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn" id="rnx" ${R.shown?'':'hidden'}>Siguiente</button></div></div>`;
+ const reveal=()=>{R.shown=true;$('#rans').hidden=false;$('#rpl').hidden=false;$('#rnx').hidden=false};
+ $('#rshow').onclick=()=>{if(!R.graded){grade(id,0);R.graded=true}reveal();say(c.es,0.85)};
+ $('#rpl').onclick=()=>say(c.es,0.85);
+ $('#rnx').onclick=()=>{R.q.shift();R.done++;R.shown=false;R.graded=false;renderTop();renderReview()};
+ $('#rm').onclick=()=>micPress({btn:$('#rm'),live:$('#rlive'),done:t=>{if(!t)return;logSpeech(t);const r=scoreIt(c.es,t);noteMiss(c.es,t,r);if(!R.graded){grade(id,r.sc);R.graded=true}$('#rres').innerHTML=scoreHTML(r,t,true);const ov=$('#rres [data-ov]');if(ov)ov.onclick=()=>{grade(id,85);$('#rres').innerHTML='<p class="small"><b>Anotado como bien.</b></p>'};reveal()}})}
+
+/* ---------- accent ---------- */
+function renderSounds(){$('#sounds').innerHTML=SOUNDS.map((s,i)=>`<details class="card"${i===0?' open':''}><summary>${esc(s.t)}<span class="tag">${esc(s.tag)}</span></summary><p>${esc(s.x)}</p>${s.ex.map((e,j)=>`<div class="ex"><button class="ico sm" data-sp="${i}-${j}" aria-label="Escuchar">${IC.play}</button><button class="ico sm" data-ss="${i}-${j}" aria-label="Lento" style="font-size:12px;font-weight:700">0.7×</button><div class="t">${tw(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:''}</div><button class="mic" style="width:48px;height:48px" data-sm="${i}-${j}" aria-label="Repetir">${IC.mic}</button>${recUI('s'+i+'-'+j,e[0])}<div class="res" id="sr${i}-${j}"></div></div>`).join('')}</details>`).join('')}
+$('#sounds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.sp||b.dataset.ss||b.dataset.sm;if(!k)return;const[i,j]=k.split('-').map(Number),txt=SOUNDS[i].ex[j][0];
+ if(b.dataset.sp)say(txt);else if(b.dataset.ss)say(txt,0.7);else{const out=$('#sr'+k);micPress({btn:b,live:out,done:t=>{if(!t)return;logSpeech(t);const r=scoreIt(txt,t);noteMiss(txt,t,r);out.innerHTML=scoreHTML(r,t)}})}};
+
+/* ---------- listening ---------- */
+let ST={title:'En la guagua',setting_en:'Built-in sample: two friends on the bus in San Juan.',lines:[
+ {who:'Mari',es:'¡Acho, Luis! ¿Qué es la que hay?',en:'Hey, Luis! What\'s up?'},{who:'Luis',es:'Na\', aquí, bregando. Voy pa\' la universidad.',en:'Nothing, just dealing with stuff. I\'m going to the university.'},
+ {who:'Mari',es:'¿Tienes examen hoy?',en:'Do you have an exam today?'},{who:'Luis',es:'Sí, de estadística. Estoy bien nervioso.',en:'Yes, statistics. I\'m really nervous.'},
+ {who:'Mari',es:'Tranquilo, tú eres brutal en eso. Después vamos a comer mofongo.',en:'Relax, you\'re awesome at that. Afterwards let\'s go eat mofongo.'},{who:'Luis',es:'¡Wepa! Pero no tengo chavos, ¿eh?',en:'Yay! But I don\'t have money, okay?'},
+ {who:'Mari',es:'Ay bendito. Yo te invito.',en:'Aw. My treat.'}],
+ questions:[{q:'Where is Luis going?',options:['To the beach','To the university','To work'],answer:1},{q:'How does Luis feel?',options:['Nervous','Tired','Angry'],answer:0},{q:'Who pays for lunch?',options:['Luis','They split it','Mari'],answer:2}],
+ vocab:[{es:'bregando',en:'dealing with stuff'},{es:'chavos',en:'money'},{es:'brutal',en:'awesome'},{es:'yo te invito',en:'my treat'}]};
+let showTx=false,showEnS=false,ans={};
+function renderStory(){const s=ST;$('#storyBox').innerHTML=`<div class="card story"><h3>${esc(s.title)}</h3><p class="small mut">${esc(s.setting_en||'')}</p>
+ <div class="row" style="flex-wrap:wrap;margin:8px 0"><button class="btn flam" id="sPlay">Escuchar todo</button><button class="btn ghost" id="sTx">${showTx?'Ocultar texto':'Ver texto'}</button><button class="btn ghost" id="sEn">${showEnS?'Ocultar inglés':'Inglés'}</button></div>
+ ${showTx?s.lines.map((l,i)=>`<div class="ln" data-l="${i}"><span class="who">${esc(l.who)}</span><div><div>${tw(l.es)}</div>${showEnS?`<div class="en">${esc(l.en)}</div>`:''}</div></div>`).join(''):'<p class="mut">Escucha primero sin leer. ¿Cuánto entendiste?</p>'}
+ <h3 style="margin-top:16px">Preguntas</h3>${(s.questions||[]).map((q,i)=>`<div class="q"><b>${esc(q.q)}</b>${(q.options||[]).map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${ans[i]!==undefined?(j===q.answer?'right':(ans[i]===j?'wrong':'')):''}">${esc(o)}</button>`).join('')}</div>`).join('')}
+ <h3 style="margin-top:16px">Vocabulario</h3>${(s.vocab||[]).map((v,i)=>`<div class="ex"><button class="ico sm" data-v="${i}" aria-label="Escuchar">${IC.play}</button><div class="t">${esc(v.es)}<small>${esc(v.en)}</small></div><button class="btn ghost" data-add="${i}" style="min-height:36px;padding:4px 12px;font-size:14px">Guardar</button></div>`).join('')}</div>`}
+$('#storyBox').onclick=async e=>{const b=e.target.closest('button,[data-l]');if(!b)return;const s=ST;
+ if(b.id==='sTx'){showTx=!showTx;renderStory()}else if(b.id==='sEn'){showEnS=!showEnS;if(showEnS)showTx=true;renderStory()}
+ else if(b.id==='sPlay')playStory();
+ else if(b.dataset.l!==undefined)say(s.lines[+b.dataset.l].es);
+ else if(b.dataset.q!==undefined){ans[+b.dataset.q]=+b.dataset.o;renderStory()}
+ else if(b.dataset.v!==undefined)say(s.vocab[+b.dataset.v].es,0.8);
+ else if(b.dataset.add!==undefined){const v=s.vocab[+b.dataset.add];addCard(v.es,v.en,'escuchar');toast('Guardada en Repaso')}};
+async function playStory(){const s=ST,names=[...new Set(s.lines.map(l=>l.who))],vo=['airy','rounded','buttery','glassy'];
+ const lines=s.lines.map(l=>({text:l.es,voice:vo[names.indexOf(l.who)%4],language:'es'}));
+ S.storyDay=today();save();
+ if(tts&&!ttsDenied){try{await tts.speak(lines,{rate:S.set.rate})}catch(e){}return}
+ for(const l of s.lines){await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(l.es);u.lang='es-US';const v=webVoice();if(v)u.voice=v;u.rate=S.set.rate;u.onend=u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}})}}
+$('#genStory').onclick=async()=>{if(!sample){toast(errMsg({code:'none'}));return}const b=$('#genStory');b.disabled=true;b.textContent='Escribiendo…';
+ try{const r=await askJ(`${learner()}
+Write a short, natural listening piece in Puerto Rican Spanish for her. Topic: ${$('#topic').value}. A dialogue between 2 people with Puerto Rican names in a Puerto Rican setting, 7-9 lines, each line 1-2 sentences, at her level, with 2-3 natural boricua expressions. Comprehension questions in English.
+Return ONLY JSON: {"title":"short Spanish title","setting_en":"one-line English setting","lines":[{"who":"","es":"","en":""}],"questions":[{"q":"","options":["","",""],"answer":0}],"vocab":[{"es":"","en":""}],"gloss":{"palabra":"English"}} with 3 questions and 4 vocab items. "gloss": English for every word in the dialogue a learner at her level might not know (up to 30), keyed exactly as written, slang marked (PR).`);
+  if(!Array.isArray(r.lines)||!r.lines.length)throw{code:'bad'};
+  r.lines=r.lines.map(l=>({who:String(l.who||''),es:String(l.es||''),en:String(l.en||'')}));
+  r.questions=(r.questions||[]).map(q=>({q:String(q.q||''),options:(q.options||[]).map(String),answer:Number(q.answer)||0}));
+  r.vocab=(r.vocab||[]).map(v=>({es:String(v.es||''),en:String(v.en||'')}));
+  addGloss(r.gloss);delete r.gloss;ST=r;ans={};showTx=false;showEnS=false;renderStory();playStory()}
+ catch(e){toast(errMsg(e))}b.disabled=false;b.textContent='Nueva historia'};
+
+/* ---------- progress ---------- */
+function daysToMay(){const n=new Date(),y=n.getMonth()>=4?n.getFullYear()+1:n.getFullYear(),t=new Date(y,4,1);return Math.max(0,Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))}
+function renderProg(){const words=Object.values(S.days).reduce((a,d)=>a+d.w,0),learned=Object.values(S.cards).filter(c=>c.box>=2).length,L=clamp(Math.round(S.level),1,6);
+ $('#progTitle').textContent='Camino a mayo, '+(S.name||'');
+ $('#stats').innerHTML=[[daysToMay(),'días para mayo'],[streak(),'días seguidos'],[words,'palabras dichas en voz alta'],[learned,'frases dominadas'],[S.convos,'conversaciones con resumen']].map(([v,l])=>`<div class="card stat"><div class="v">${v}</div><div class="mut small">${l}</div></div>`).join('');
+ const td=S.days[today()]||{w:0,t:0},nextU=UNITS.find(u=>!S.units[u.id]);
+ const items=[[due().length===0,'Repaso: '+(due().length?due().length+' frases pendientes':'al día'),'repaso'],[S.lessonDay===today(),'Lección: '+(nextU?nextU.t:'todas completadas, repite tu favorita'),'lecciones'],[td.w>=60,'Hablar con Yari: unas 60 palabras ('+td.w+' hoy)','hablar'],[S.storyDay===today(),'Una historia en Escuchar','escuchar']];
+ $('#today').innerHTML=items.map(([d,t,v])=>`<div class="check ${d?'d':''}"><b>${d?'✓':''}</b><div style="flex:1">${esc(t)}</div><button class="btn ghost" data-go="${v}" style="min-height:34px;padding:4px 12px;font-size:14px">Ir</button></div>`).join('');
+ const ds=[...Array(14)].map((_,i)=>addDays(today(),i-13)),mx=Math.max(20,...ds.map(d=>(S.days[d]||{}).w||0));
+ $('#days').innerHTML=ds.map(d=>{const w=(S.days[d]||{}).w||0;return `<div class="${w?'':'z'}" style="height:${Math.max(3,100*w/mx)}%" title="${d}: ${w}"></div>`}).join('');
+ $('#daysNote').textContent='Hoy: '+td.w+' palabras. Meta diaria sugerida: 60 o más.';
+ $('#levelBox').innerHTML=`<div class="stat"><div class="v">${S.level.toFixed(1)}<span class="mut" style="font-size:18px"> / 6</span></div><b>${esc(LEVELS[L-1].name)}</b> <span class="mut">· ${esc(LEVELS[L-1].en)}</span></div><div class="bar" style="margin:12px 0"><i style="width:${(S.level-1)/5*100}%"></i></div><p class="small mut">Yari ajusta tu nivel con cada conversación: habla más lento y simple cuando te cuesta, y sube el reto cuando te va bien. Meta para mayo: nivel 3, conversación básica.</p>`;
+ $('#ladder').innerHTML=LADDER.map((t,i)=>`<label class="check ${S.ladder[i]?'d':''}" style="cursor:pointer"><b>${S.ladder[i]?'✓':i+1}</b><input type="checkbox" data-ld="${i}" ${S.ladder[i]?'checked':''} style="position:absolute;opacity:0;width:1px;min-height:0"><span>${esc(t)}</span></label>`).join('');
+ $('#path').innerHTML=PATH.map(([m,t])=>`<li><b>${m}:</b> ${esc(t)}</li>`).join('')}
+$('#v-progreso').onclick=e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)};
+$('#ladder').onchange=e=>{const i=e.target.dataset.ld;if(i===undefined)return;S.ladder[i]=e.target.checked;save();renderProg();if(e.target.checked)toast('¡Wepa! Un paso más.')};
+
+/* ---------- shell ---------- */
+function renderTop(){const L=clamp(Math.round(S.level),1,6);$('#topLevel').textContent='Nivel '+S.level.toFixed(1)+' · '+LEVELS[L-1].name;const s=streak();$('#topStreak').textContent=s+(s===1?' día':' días')}
+const VIEWS=['hablar','lecciones','repaso','acento','escuchar','progreso'];
+function go(v){if(!VIEWS.includes(v))v='hablar';if(listening){finishing=false;target=null;dict.stop().catch(()=>{})}
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}
+ if(v==='repaso')renderReview();if(v==='progreso')renderProg();if(v==='lecciones'&&!L)renderUnits();window.scrollTo(0,0)}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function openM(id){$('#'+id).classList.add('on')}function closeM(id){$('#'+id).classList.remove('on')}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('.modal').classList.remove('on');if(e.target.classList.contains('modal')&&e.target.id!=='onb')e.target.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal.on').forEach(m=>m.id!=='onb'&&m.classList.remove('on'))});
+/* onboarding */
+let onbL=1.8,onbG='f';
+$('#onbLvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;onbL=+b.dataset.l;$$('#onbLvl button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#onbG').onclick=e=>{const b=e.target.closest('button');if(!b)return;onbG=b.dataset.g;$$('#onbG button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#onbGo').onclick=()=>{S.name=$('#onbName').value.trim()||'Anneliz';S.g=onbG;S.level=onbL;S.onb=true;save();closeM('onb');renderAll();go(C?'hablar':'lecciones')};
+/* settings */
+$('#openSettings').onclick=()=>{$('#setName').value=S.name;$('#setG').value=S.g;$('#setRate').value=S.set.rate;$('#rateV').textContent=S.set.rate+'×';$('#setVoice').value=S.set.voice;$('#setAuto').checked=S.set.auto;$('#setPlay').checked=S.set.play;$('#setEn').checked=S.set.en;$('#setLang').value=S.set.lang||'es-US';$('#bkTxt').value='';$('#resetMsg').textContent='';resetArm=false;$('#resetBtn').textContent='Borrar progreso';openM('settings')};
+$('#setRate').oninput=e=>$('#rateV').textContent=e.target.value+'×';
+$('#setSave').onclick=()=>{S.name=$('#setName').value.trim()||S.name;S.g=$('#setG').value;S.set={rate:+$('#setRate').value,voice:$('#setVoice').value,auto:$('#setAuto').checked,play:$('#setPlay').checked,en:$('#setEn').checked,lang:$('#setLang').value};save();closeM('settings');renderAll();toast('Guardado')};
+let resetArm=false;$('#resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('#resetBtn').textContent='Sí, borrar todo';$('#resetMsg').textContent='This erases your level, phrases and history. Tap again to confirm.';return}S=DEF();save();closeM('settings');renderAll();openM('onb')};
+
+
+/* ---------- record yourself ---------- */
+const canRec=!C&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const recs={};let recState=null;
+function recUI(k,txt){if(!canRec)return'';const has=!!recs[k];return `<div class="row recrow" style="flex-wrap:wrap;margin-top:8px;flex-basis:100%"><button class="btn ghost" data-rec="${esc(k)}" style="min-height:38px;padding:6px 14px;font-size:14px">${has?'Grábate otra vez':'Grábate'}</button><button class="btn ghost" data-recplay="${esc(k)}" style="min-height:38px;padding:6px 14px;font-size:14px" ${has?'':'hidden'}>Escúchate</button><button class="btn ghost" data-reccmp="${esc(k)}" data-rt="${esc(txt)}" style="min-height:38px;padding:6px 14px;font-size:14px" ${has?'':'hidden'}>Yari, luego tú</button></div>`}
+function playRec(k){return new Promise(res=>{if(!recs[k])return res();const a=new Audio(recs[k]);a.onended=a.onerror=()=>res();a.play().catch(()=>res())})}
+async function startRec(k,b){if(listening){toast('Primero termina con el mic.');return}stopSay();
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),ch=[];
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(recs[k])URL.revokeObjectURL(recs[k]);recs[k]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}));recState=null;
+   b.textContent='Grábate otra vez';const row=b.closest('.recrow');row&&row.querySelectorAll('[hidden]').forEach(x=>x.hidden=false);playRec(k)};
+  mr.start();b.textContent='Parar grabación';const to=setTimeout(()=>{if(mr.state==='recording')mr.stop()},15000);
+  recState={stop(){clearTimeout(to);if(mr.state==='recording')mr.stop()}}}
+ catch(e){recState=null;toast('I couldn\'t use the mic to record. Check microphone permissions.')}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rec],[data-recplay],[data-reccmp]');if(!b)return;
+ if(b.dataset.rec!==undefined){if(recState){recState.stop();return}startRec(b.dataset.rec,b)}
+ else if(b.dataset.recplay!==undefined)playRec(b.dataset.recplay);
+ else{await say(b.dataset.rt,0.9);await new Promise(r=>setTimeout(r,350));playRec(b.dataset.reccmp)}});
+
+/* ---------- my accent ---------- */
+function missCounts(){const c={};(S.heard||[]).forEach(h=>(h.m||[]).forEach(w=>{const k=w.toLowerCase();c[k]=(c[k]||0)+1}));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10)}
+function renderAccent(){const el=$('#myAccent');if(!el)return;const mc=missCounts(),a=S.accent,n=(S.heard||[]).length;
+ el.innerHTML=`<h3>Tu acento</h3><p class="small mut">Every time the mic mishears a word in a drill, the app notes it. After a few drills, Yari looks for patterns, for example English vowels or the r, and gives you exercises made for you.</p>
+ ${mc.length?`<p class="small"><b>Palabras que el mic no te entendió:</b></p><div class="sugs">${mc.map(([w,k])=>`<button data-aw="${esc(w)}">${esc(w)} <span class="mut">×${k}</span></button>`).join('')}</div>`:'<p class="small">Nothing yet. Do a few drills in Lecciones or below.</p>'}
+ ${a&&Array.isArray(a.patterns)?`<div class="note"><b>${esc(a.summary||'')}</b></div>${a.patterns.map((p,i)=>`<div style="margin:12px 0"><b>${esc(p.sound)}</b><div class="small">${esc(p.why)}</div><div class="small"><b>Tip:</b> ${esc(p.tip)}</div>${(p.practice||[]).map((w,j)=>`<div class="ex"><button class="ico sm" data-ap="${i}-${j}" aria-label="Escuchar">${IC.play}</button><div class="t">${tw(w)}</div><button class="mic" style="width:48px;height:48px" data-am="${i}-${j}" aria-label="Repetir">${IC.mic}</button>${recUI('a'+i+'-'+j,w)}<div class="res" id="ar${i}-${j}"></div></div>`).join('')}</div>`).join('')}`:''}
+ ${C?`<button class="btn" id="anAcc" ${n>=3?'':'disabled'}>${a?'Analizar otra vez':'Analizar mi acento con Yari'}</button>${n<3?' <span class="small mut">(needs 3+ misheard drills)</span>':''}`:'<p class="small mut">Accent analysis uses Yari, so it runs in the Claude version.</p>'}
+ ${!C?'':'<p class="small mut" style="margin-top:8px">Recording yourself and playing it back works in the phone version.</p>'}`;
+ const b=$('#anAcc');if(b)b.onclick=analyzeAccent}
+$('#myAccent').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.aw){say(b.dataset.aw,0.75);return}
+ const k=b.dataset.ap||b.dataset.am;if(!k||!S.accent)return;const[i,j]=k.split('-').map(Number),w=String(((S.accent.patterns[i]||{}).practice||[])[j]||'');if(!w)return;
+ if(b.dataset.ap)say(w,0.8);else{const out=$('#ar'+k);micPress({btn:b,live:out,done:t=>{if(!t)return;logSpeech(t);const r=scoreIt(w,t);noteMiss(w,t,r);out.innerHTML=scoreHTML(r,t)}})}};
+async function analyzeAccent(){const b=$('#anAcc');b.disabled=true;b.textContent='Escuchando tus patrones…';
+ try{const pairs=(S.heard||[]).slice(-40).map(h=>`target: "${h.t}" | heard: "${h.h}"`).join('\n');
+  const r=await askJ(`${learner()}
+These are pairs of what she tried to say in Spanish and what Spanish speech recognition heard. Infer her likely pronunciation habits (for example English vowel glides or reduced unstressed vowels, English r instead of tap or trill, aspirated p/t/k, hard d between vowels, wrong stress, ll/y, j, ñ). Recognition errors can also be random noise, so only report patterns supported by at least two pairs, and be kind and specific. Puerto Rican features (aspirated s, r as l, dropped d) are NOT errors.
+${pairs}
+Return ONLY JSON: {"summary":"one encouraging sentence in English","patterns":[{"sound":"short name","why":"what is happening, 1 sentence","tip":"how to fix it, 1-2 sentences","practice":["3 short Spanish words or phrases that train it"]}]} with 1-3 patterns.`);
+  if(!r||!Array.isArray(r.patterns))throw{code:'bad'};
+  S.accent={summary:String(r.summary||''),patterns:r.patterns.slice(0,3).map(p=>({sound:String(p.sound||''),why:String(p.why||''),tip:String(p.tip||''),practice:(p.practice||[]).slice(0,4).map(String)}))};save();renderAccent()}
+ catch(e){toast(errMsg(e));renderAccent()}}
+
+/* ---------- settings extras ---------- */
+$('#micTest').onclick=()=>micPress({btn:$('#micTest'),live:$('#micTestOut'),done:t=>{$('#micTestOut').textContent=t?'Te escuché: “'+t+'”. ¡Funciona!':'I didn\'t hear anything. Check the tips below.'}});
+$('#bkCopy').onclick=()=>{const o=Object.assign({},S,{chat:null});const code='HABLAO1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));$('#bkTxt').value=code;$('#bkTxt').select();
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast('Copied. Paste it in the other version\'s Ajustes.'),()=>toast('Select the text and copy it.'));else toast('Select the text and copy it.')};
+$('#bkLoad').onclick=()=>{try{let v=$('#bkTxt').value.trim();if(!v.startsWith('HABLAO1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))));if(!o||typeof o!=='object'||!o.cards)throw 0;
+ const keepChat=S.chat;S=Object.assign(DEF(),o);S.set=Object.assign(DEF().set,o.set||{});S.chat=keepChat;S.onb=true;S.updated=Date.now();save();closeM('settings');renderAll();toast('Progress imported. ¡Wepa!')}catch(e){toast('That code didn\'t work. Copy it again from the other version.')}};
+$('#stage').onclick=()=>{stopSay();setStage('')};
+window.addEventListener('online',()=>toast('De vuelta en línea'));window.addEventListener('offline',()=>toast('Sin conexión: lessons and review still work.'));
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+
+function renderAll(){if(!busy&&S.chat&&Array.isArray(S.chat.turns)){mode=S.chat.mode||'libre';if(mode.startsWith('unit:')&&!UNITS.find(u=>'unit:'+u.id===mode))mode='libre';turns=S.chat.turns}renderAccent();renderTop();renderModes();renderLog();renderUnits();renderSounds();renderStory();renderCaps();if($('#v-repaso').classList.contains('on'))renderReview();if($('#v-progreso').classList.contains('on'))renderProg()}
+renderAll();go(location.hash.slice(1)||(C?'hablar':'lecciones'));
+if(!S.onb)openM('onb');
+}
+</script>
+</body>
+</html>
